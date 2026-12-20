@@ -1,0 +1,11 @@
+{
+  "name": "hardest-mastermind",
+  "private": true,
+  "description": "Mastermind against a code-maker that dodges every guess: each guess gets the key pins that leave the most codes, so you only win once a single code is left.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0"
+  }
+}
