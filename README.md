@@ -13,12 +13,12 @@ Mastermind against a code-maker that dodges every guess for as long as it can.
 
 There is no secret code. After each guess, the game looks at every code that still fits all the pins so far, groups them by the pins each would give your guess, and answers with the biggest group: the pins that rule out the fewest codes.
 
-It never contradicts itself. Every pin it shows is true for every code left, so you can never catch it out, and the same game and guess always get the same pins. It only lets you win once a single code is left and you guess it. When groups tie, it shows the pins that give least away (fewer red, then fewer white), then picks one of those at random, the same one every time for that game.
+It never contradicts itself. Every pin it shows is true for every code left, so you can never catch it out, and the same game and guess always get the same pins. It only lets you win once a single code is left and you guess it. When groups tie, it shows the pins that give least away: fewer red, then fewer white.
 
-Opening with red, red, blue, blue gets no pins at all and still leaves 256 codes. A player who always guesses a code that fits needs about 7 guesses; a good one splits the codes left into small groups.
+Opening with red, red, blue, blue gets no pins at all and still leaves 256 codes. A player who always guesses a code that fits usually needs 6 or 7 guesses; a good one splits the codes left into small groups.
 
 ## Built with
 
-[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window, the light / dark / system switch and the two-tap Give up button. Its utils plugin saves the game, scores each guess and lists every code, and gives the seeded random pick that breaks ties. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `rules.js` (the rules and the code-maker) and `styles.css`. Open `index.html` straight from disk, or see it live.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window, the light / dark / system switch and the two-tap Give up button. Its utils plugin saves the game, scores each guess and lists every code, and gives the seeded random pick of the code shown when you give up. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `rules.js` (the rules and the code-maker) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
 Tests: `npm install`, then `npm test`. `tests/rules.test.js` checks the 1,296 codes, that each answer is the biggest group (against pins counted by hand), fits a real code and never contradicts itself, that a win only comes with one code left, the tie rule, and broken saves.

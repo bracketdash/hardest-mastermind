@@ -7,8 +7,8 @@
  * Every answer fits at least one real code, so no one can prove there was never a
  * secret. You only win once one code is left and you guess it.
  *
- * Ties go to the pins that show less (fewer red, then fewer white), then to a random
- * one of them, the same one every time for the same game and guess.
+ * Ties go to the pins that show less: fewer red, then fewer white. So the same game and
+ * guess always get the same pins.
  *
  * A code is a string of 4 digits from 1 to 6, one per color (see COLORS).
  * Needs, loaded first: Playset's utils plugin, for its codes and random helpers (or
@@ -36,7 +36,7 @@
     for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0) % 2147483646 + 1;
   }
-  const seedFor = (rows, extra) => hashOf(JSON.stringify([rows.map((r) => `${r.code}${r.red}${r.white}`), extra]));
+  const seedFor = (rows) => hashOf(JSON.stringify(rows.map((r) => `${r.code}${r.red}${r.white}`)));
 
   /**
    * Answer a guess as unhelpfully as the rules allow.
@@ -54,33 +54,29 @@
     }
     const WIN = SLOTS * 10;
     // The biggest group, never the win while anything else is left; then the one that
-    // shows least (fewer red, then fewer white); then a random one of those.
-    let best = [];
+    // shows least (fewer red, then fewer white). No two groups tie on all three.
+    let best = null;
     let bestKey = null;
     const better = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1; return 0; };
     for (const [k, size] of groups) {
       if (k === WIN && groups.size > 1) continue;
       const key = [size, -Math.floor(k / 10), -(k % 10)];
-      const cmp = bestKey ? better(key, bestKey) : 1;
-      if (cmp > 0) { best = [k]; bestKey = key; }
-      else if (cmp === 0) best.push(k);
+      if (!bestKey || better(key, bestKey) > 0) { best = k; bestKey = key; }
     }
-    best.sort((a, b) => a - b);
-    const k = best[Math.floor(Random.seeded(seedFor(rows, guess))() * best.length)];
     return {
-      red: Math.floor(k / 10),
-      white: k % 10,
-      win: k === WIN,
-      left: groups.get(k),
+      red: Math.floor(best / 10),
+      white: best % 10,
+      win: best === WIN,
+      left: groups.get(best),
       groups: [...groups].map(([key, size]) => ({ red: Math.floor(key / 10), white: key % 10, size })).sort((a, b) => b.size - a.size),
     };
   }
 
-  /** A code that fits every row, to show someone who gives up. */
+  /** A code that fits every row, to show someone who gives up: picked at random, the same one every time for that game. */
   function reveal(rows) {
     const fit = candidates(rows);
     if (!fit.length) return null;
-    return fit[Math.floor(Random.seeded(seedFor(rows, "reveal"))() * fit.length)];
+    return fit[Math.floor(Random.seeded(seedFor(rows))() * fit.length)];
   }
 
   const isCode = (code) => typeof code === "string" && /^[1-6]{4}$/.test(code);
