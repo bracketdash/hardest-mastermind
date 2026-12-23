@@ -163,7 +163,7 @@
     if (e.target.closest && e.target.closest("input, select, textarea, dialog")) return;
     if (/^[1-6]$/.test(e.key)) { place(e.key); e.preventDefault(); }
     else if (e.key === "Backspace") { erase(); e.preventDefault(); }
-    else if (e.key === "Enter" && !(e.target.closest && e.target.closest("button"))) { check(); e.preventDefault(); }
+    else if (e.key === "Enter" && !(e.target.closest && e.target.closest("button, a"))) { check(); e.preventDefault(); }
   });
 
   Playset.confirm(els.giveUp, { again: "Tap again to give up", onConfirm: giveUp });
